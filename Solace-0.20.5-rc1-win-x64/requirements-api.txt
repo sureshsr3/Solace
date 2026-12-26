@@ -1,0 +1,4 @@
+fastapi==0.168.0
+uvicorn==0.56.0
+swagger-ui-bundle==1.1.0
+qrcode==8.2

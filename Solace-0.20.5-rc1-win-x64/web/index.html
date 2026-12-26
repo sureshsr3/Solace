@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solace · Local assistant</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1v38M1 20h38M6 6l28 28M6 34L34 6M13 3l14 34M3 13l34 14M3 27l34-14M13 37L27 3" stroke="#c85029" stroke-width="3"/></svg>Solace</div>
+<button id="history" hidden>History</button>
+<button id="clear" hidden>New chat</button>
+<button id="connect"><span></span><b>Connect</b></button>
+</header>
+<main>
+<section id="welcome">
+<svg class="scene" viewBox="0 0 640 184" aria-hidden="true">
+<defs>
+<linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".2" stop-color="white"/><stop offset=".8" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="edge"><rect width="640" height="184" fill="url(#fade)"/></mask>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#fff" opacity=".19"/></pattern>
+<g id="pine"><path d="M0 0l-4 15 2-1-5 12 4-1-6 13 7-2v7h4v-7l7 2-6-13 4 1-5-12 2 1Z"/></g>
+</defs>
+<g mask="url(#edge)">
+<circle cx="332" cy="87" r="66" fill="#ed7947"/>
+<circle cx="332" cy="87" r="66" fill="url(#hatch)"/>
+<path fill="#f6d6b1" d="M0 98L113 68 144 77 219 45 307 109 372 88 391 95 487 51 640 112V148H0Z"/>
+<path fill="#e5a477" d="M0 85L90 56 167 94 206 85 248 103 280 101 357 128 467 82 503 90 580 60 640 92V159H0Z"/>
+<path fill="#b85936" d="M0 91Q88 80 169 113L201 110 332 147 405 120 438 118 544 83 640 103V164H0Z"/>
+<path fill="#87452f" d="M0 104Q83 99 162 131L210 137 303 164H0M640 98Q577 90 510 119T342 164H640Z"/>
+<path fill="#f7c48c" d="M264 137H408L357 145 439 154 364 164H219L314 151 283 146 324 142Z"/>
+<path stroke="#fff1cf" stroke-width="3" d="M317 139h30m-36 7h37m-26 6h54m-95 6h73"/>
+<g fill="#383f35">
+<path d="M0 122Q127 116 262 164H0M640 120Q535 121 384 164H640Z"/>
+<use href="#pine" x="111" y="89"/><use href="#pine" x="131" y="99"/><use href="#pine" x="156" y="104"/><use href="#pine" x="470" y="104"/><use href="#pine" x="490" y="95"/><use href="#pine" transform="translate(516 60) scale(1.8)"/><use href="#pine" x="538" y="91"/>
+</g>
+<path fill="none" stroke="#594636" stroke-width="2" d="M413 42q7 0 10 5 4-7 12-8m-36 18q5 0 8 4 2-5 8-6m33-26q5 0 7 4 4-5 9-6"/>
+</g></svg>
+<h1>What’s on your mind?</h1>
+<p id="hint">Ask a question or explore your memories and documents.</p>
+</section>
+<section id="log" role="log" tabindex="0" aria-busy="false" aria-label="Chat"></section>
+<div id="controls">
+<form id="composer">
+<span id="typingHelp" class="sr-only">Enter sends your question. Shift plus Enter adds a new line.</span>
+<textarea aria-describedby="typingHelp" id="question" rows="3" maxlength="8000" placeholder="Ask anything…" aria-label="Question"></textarea>
+<div class="row">
+<div id="modes" role="group" aria-label="Answer source">
+<button type="button" data-mode="local" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H3zM12 17v4m-5 0h10"/></svg>Local</button>
+<button type="button" data-mode="memory" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 5C9 0 4 4 5 8c-4 1-4 8 0 9-1 5 5 6 7 2 2 4 8 3 7-2 4-1 4-8 0-9 1-4-4-8-7-3v14M5 8l3 2m11 7-3-2"/></svg>Memory</button>
+<button type="button" data-mode="documents" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h6"/></svg>Documents</button>
+</div>
+<button id="mic" type="button" aria-label="Dictate question" title="Dictate question"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button>
+<button id="send" aria-label="Send question"><svg viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
+</div>
+</form>
+<div id="conversationControls">
+<button type="button" id="interrupt" hidden>Interrupt</button>
+<button type="button" id="wake" hidden>Listen for “Hey Solace”</button>
+<button type="button" id="handsFree" aria-pressed="false" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg>
+<span>Start hands-free</span></button>
+<p id="notice" role="status"></p>
+</div>
+<button id="stopVoice" hidden>Stop playback</button>
+<button id="discard" hidden>Discard recording</button>
+<div id="ideas"><button>Plan my day</button><button>Explain a concept</button><button>Brainstorm ideas</button></div>
+</div>
+</main>
+<footer>Runs on this laptop <span>·</span> <label id="saveLabel"><input id="save" type="checkbox"> Save chat on this laptop</label><span id="temporary" hidden>Temporary chat</span>
+<div id="voiceOptions">
+<label><input id="autoSpeak" type="checkbox" autocomplete="off"> Read new replies aloud</label>
+<label><input id="barge" type="checkbox" autocomplete="off"> Allow voice interruption</label>
+<button id="settings" hidden>Voice settings</button>
+</div></footer>
+<dialog id="voices" aria-labelledby="voicesTitle">
+<h2 id="voicesTitle">Voice settings</h2>
+<p id="scopeNote"></p>
+<fieldset id="tuning">
+<label for="speaker">Windows voice</label>
+<select id="speaker"><option value="">Windows default</option></select>
+<label for="rate">Reading speed</label>
+<select id="rate"><option value="-2">Slower</option><option value="-1">Slightly slower</option><option value="0" selected>Normal</option><option value="1">Slightly faster</option><option value="2">Faster</option></select>
+<label for="volume">Reply volume <output id="level" for="volume"></output></label>
+<input id="volume" type="range" min="0" max="100" value="100">
+<div class="row"><button id="preview">Preview</button><button id="defaults">Reset to defaults</button></div>
+</fieldset>
+<p id="voiceStatus" role="status"></p>
+<div class="row"><button id="dismiss">Cancel</button><button id="apply" class="primary">Save settings</button></div>
+</dialog>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="row"><h2 id="libraryTitle">Saved chats</h2><button id="closeLibrary">Close</button></div>
+<p>Opening a chat replaces the current view.</p>
+<div id="threads" aria-live="polite"></div>
+</dialog>
+<dialog aria-labelledby="title">
+<form id="login">
+<h2 id="title">Connect to Solace</h2>
+<p>Paste the launch token from your laptop terminal or a client token with chat access. Keep your passphrase private.</p>
+<label for="token">Session token</label>
+<input aria-describedby="error" id="token" type="password" autocomplete="off" required>
+<p id="error" role="alert"></p>
+<div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Connect</button></div>
+</form>
+</dialog>
+</body>
+</html>
